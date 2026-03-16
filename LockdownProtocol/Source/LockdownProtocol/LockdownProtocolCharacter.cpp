@@ -10,6 +10,9 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Engine/World.h"
+#include "DrawDebugHelpers.h"
+#include "LPInteractable.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -86,6 +89,7 @@ void ALockdownProtocolCharacter::SetupPlayerInputComponent(UInputComponent* Play
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ALockdownProtocolCharacter::Look);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &ALockdownProtocolCharacter::Interact);
 	}
 	else
 	{
@@ -126,5 +130,57 @@ void ALockdownProtocolCharacter::Look(const FInputActionValue& Value)
 		// add yaw and pitch input to controller
 		AddControllerYawInput(LookAxisVector.X);
 		AddControllerPitchInput(LookAxisVector.Y);
+	}
+}
+
+void ALockdownProtocolCharacter::Interact(const FInputActionValue& Value)
+{
+	TryInteract();
+}
+
+void ALockdownProtocolCharacter::TryInteract()
+{
+	if (!Controller)
+	{
+		return;
+	}
+
+	FVector Start;
+	FRotator ViewRotation;
+	Controller->GetPlayerViewPoint(Start, ViewRotation);
+
+	const FVector End = Start + (ViewRotation.Vector() * 500.0f);
+
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(TryInteract), false);
+	Params.AddIgnoredActor(this);
+
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(
+		Hit,
+		Start,
+		End,
+		ECC_Visibility,
+		Params
+	);
+
+	DrawDebugLine(GetWorld(), Start, End, bHit ? FColor::Green : FColor::Red, false, 2.0f, 0, 2.0f);
+
+	if (!bHit || !IsValid(Hit.GetActor()))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No hit"));
+		return;
+	}
+
+	AActor* HitActor = Hit.GetActor();
+	UE_LOG(LogTemp, Warning, TEXT("Hit: %s"), *HitActor->GetName());
+
+	if (HitActor->GetClass()->ImplementsInterface(ULPInteractable::StaticClass()))
+	{
+		ILPInteractable::Execute_Interact(HitActor, this);
+		UE_LOG(LogTemp, Warning, TEXT("Interact sent"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Actor is not interactable"));
 	}
 }
