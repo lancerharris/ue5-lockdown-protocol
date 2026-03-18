@@ -6,13 +6,14 @@
 #include "GameFramework/GameStateBase.h"
 #include "LPGameState.generated.h"
 
+class ULPObjectiveManagerComponent;
+
 UENUM(BlueprintType)
 enum class ELockdownState: uint8
 {
 	Normal      UMETA(DisplayName = "Normal"),
 	Suspicious  UMETA(DisplayName = "Suspicious"),
 	LockedDown  UMETA(DisplayName = "Locked Down"),
-	Restoring   UMETA(DisplayName = "Restoring"),
 	Cleared     UMETA(DisplayName = "Cleared")
 };
 
@@ -42,4 +43,8 @@ public:
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lockdown")
 	ELockdownState CurrentLockdownState;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Objectives", meta = (AllowPrivateAccess = "true"))
+	ULPObjectiveManagerComponent* ObjectiveManagerComponent;
+
 };

@@ -3,9 +3,13 @@
 
 #include "LPGameState.h"
 
+#include "LPObjectiveManagerComponent.h"
+
 ALPGameState::ALPGameState()
 {
-	CurrentLockdownState = ELockdownState::Normal;
+	CurrentLockdownState = ELockdownState::LockedDown;
+
+	ObjectiveManagerComponent = CreateDefaultSubobject<ULPObjectiveManagerComponent>(TEXT("LPObjectiveManagerComponent"));
 }
 
 ELockdownState ALPGameState::GetLockdownState() const
