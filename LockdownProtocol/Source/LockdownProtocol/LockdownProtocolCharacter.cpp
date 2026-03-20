@@ -150,20 +150,32 @@ void ALockdownProtocolCharacter::TryInteract()
 	Controller->GetPlayerViewPoint(Start, ViewRotation);
 
 	const FVector End = Start + (ViewRotation.Vector() * 500.0f);
+	const float SweepRadius = 35.0f;
 
 	FHitResult Hit;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(TryInteract), false);
 	Params.AddIgnoredActor(this);
 
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(
+	const bool bHit = GetWorld()->SweepSingleByChannel(
 		Hit,
 		Start,
 		End,
+		FQuat::Identity,
 		ECC_Visibility,
+		FCollisionShape::MakeSphere(SweepRadius),
 		Params
 	);
 
-	DrawDebugLine(GetWorld(), Start, End, bHit ? FColor::Green : FColor::Red, false, 2.0f, 0, 2.0f);
+	DrawDebugCapsule(
+		GetWorld(),
+		(Start + End) * 0.5f,
+		(End - Start).Size() * 0.5f,
+		SweepRadius,
+		FRotationMatrix::MakeFromZ(End - Start).ToQuat(),
+		bHit ? FColor::Green : FColor::Red,
+		false,
+		2.0f
+	);
 
 	if (!bHit || !IsValid(Hit.GetActor()))
 	{
