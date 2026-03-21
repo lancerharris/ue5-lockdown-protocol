@@ -161,7 +161,7 @@ void ALockdownProtocolCharacter::TryInteract()
 		Start,
 		End,
 		FQuat::Identity,
-		ECC_Visibility,
+		ECC_GameTraceChannel1,
 		FCollisionShape::MakeSphere(SweepRadius),
 		Params
 	);
