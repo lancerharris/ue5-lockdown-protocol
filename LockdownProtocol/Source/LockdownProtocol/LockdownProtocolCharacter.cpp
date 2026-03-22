@@ -149,7 +149,14 @@ void ALockdownProtocolCharacter::TryInteract()
 	FRotator ViewRotation;
 	Controller->GetPlayerViewPoint(Start, ViewRotation);
 
-	const FVector End = Start + (ViewRotation.Vector() * 500.0f);
+	// Drop the sweep on Z axis by 50 units (adjust as needed)
+	Start.Z -= DropSphereTraceAmount;
+
+	// Pitch the sweep upward by 10 degrees (adjust as needed)
+	FRotator SweepRotation = ViewRotation;
+	SweepRotation.Pitch = FMath::Clamp(SweepRotation.Pitch - PitchUpDegrees, -89.f, 89.f);
+
+	const FVector End = Start + (SweepRotation.Vector() * 800.0f);
 	const float SweepRadius = 35.0f;
 
 	FHitResult Hit;
@@ -164,17 +171,6 @@ void ALockdownProtocolCharacter::TryInteract()
 		ECC_GameTraceChannel1,
 		FCollisionShape::MakeSphere(SweepRadius),
 		Params
-	);
-
-	DrawDebugCapsule(
-		GetWorld(),
-		(Start + End) * 0.5f,
-		(End - Start).Size() * 0.5f,
-		SweepRadius,
-		FRotationMatrix::MakeFromZ(End - Start).ToQuat(),
-		bHit ? FColor::Green : FColor::Red,
-		false,
-		2.0f
 	);
 
 	if (!bHit || !IsValid(Hit.GetActor()))

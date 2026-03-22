@@ -39,7 +39,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Objectives")
 	FOnObjectiveChanged OnObjectiveChanged;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Objectives")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objectives")
 	EObjectiveState CurrentObjective = EObjectiveState::RestorePower;
 
 };
